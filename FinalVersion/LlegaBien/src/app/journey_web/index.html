@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>Traslados · LlegaBien</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <a class="skip" href="#main">Ir al contenido</a>
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand"><span class="brand-mark" aria-hidden="true"></span>LlegaBien</div>
+            <span id="role-label" class="role-label"></span>
+        </div>
+    </header>
+
+    <main id="main" class="shell">
+        <section id="welcome" class="panel welcome">
+            <h1>Traslados</h1>
+            <p id="welcome-message" role="status">Cargando tu sesión…</p>
+        </section>
+
+        <section id="worker-view" class="worker-view" hidden>
+            <header class="page-intro">
+                <h1>Mi traslado</h1>
+                <p id="worker-greeting"></p>
+            </header>
+            <p id="worker-feedback" class="feedback" role="status" hidden></p>
+
+            <form id="start-form" class="panel card-stack">
+                <div>
+                    <h2>¿Ya subiste a tu transporte?</h2>
+                    <p class="subtle">Envía un aviso al panel de Recursos Humanos al comenzar el traslado.</p>
+                </div>
+                <fieldset>
+                    <legend>Trayecto</legend>
+                    <div class="radio-row">
+                        <label><input type="radio" name="direction" value="ida" checked> Ida al trabajo</label>
+                        <label><input type="radio" name="direction" value="vuelta"> Vuelta a casa</label>
+                    </div>
+                </fieldset>
+                <label class="field" for="transport">Transporte
+                    <select id="transport" name="transport" required>
+                        <option value="transporte_empresa">Transporte de la empresa</option>
+                        <option value="autobus">Autobús</option>
+                        <option value="auto">Auto</option>
+                        <option value="otro">Otro</option>
+                    </select>
+                </label>
+                <details id="trip-scope" class="scope-fields">
+                    <summary>Ruta, parada y turno (opcional)</summary>
+                    <div class="form-grid">
+                        <label class="field" for="trip-route">Ruta
+                            <input id="trip-route" name="route" list="demo-routes" maxlength="80">
+                        </label>
+                        <label class="field" for="trip-stop">Parada
+                            <input id="trip-stop" name="stop" list="demo-stops" maxlength="80">
+                        </label>
+                        <label class="field" for="trip-shift">Turno
+                            <input id="trip-shift" name="shift" list="demo-shifts" maxlength="80">
+                        </label>
+                    </div>
+                </details>
+                <button class="primary" type="submit">Avisar que subí</button>
+            </form>
+
+            <div id="active-trip" class="card-stack" hidden>
+                <section class="panel card-stack">
+                    <div class="between">
+                        <h2>Traslado en curso</h2>
+                        <span class="tag tag-active">Aviso enviado</span>
+                    </div>
+                    <p id="trip-description" class="subtle"></p>
+                    <div class="inset card-stack tight">
+                        <h3>Compartir ubicación</h3>
+                        <p class="subtle" id="location-copy">Si activas la ubicación, Recursos Humanos verá el recorrido mientras la señal esté disponible. Mantén esta página abierta y visible. La demostración conserva los puntos hasta 24 horas.</p>
+                        <p class="location-status" id="location-status" role="status">Ubicación sin compartir.</p>
+                        <button id="gps-on" class="secondary" type="button" aria-describedby="location-copy">Activar ubicación</button>
+                        <button id="gps-off" class="secondary" type="button" hidden>Dejar de compartir</button>
+                    </div>
+                    <button id="finish-trip" class="primary" type="button">Ya llegué · Cerrar traslado</button>
+                </section>
+
+                <form id="incident-form" class="panel card-stack">
+                    <div>
+                        <h2>Reportar un incidente</h2>
+                        <p class="subtle">Recursos Humanos verá tu reporte en el panel del traslado.</p>
+                    </div>
+                    <label class="field" for="incident-kind">Tipo de incidente
+                        <select id="incident-kind" name="kind" required>
+                            <option value="accidente">Accidente</option>
+                            <option value="averia">Avería</option>
+                            <option value="bloqueo">Bloqueo vial</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </label>
+                    <label class="field" for="incident-note">Detalle (opcional)
+                        <textarea id="incident-note" name="note" rows="2" maxlength="280"></textarea>
+                    </label>
+                    <button class="warn" type="submit">Enviar reporte</button>
+                </form>
+
+                <section id="demo-controls" class="demo-box card-stack tight" hidden>
+                    <h2>Recorrido de demostración</h2>
+                    <p>Genera un punto ficticio en León para ensayar el seguimiento sin usar tu ubicación.</p>
+                    <button id="demo-position" class="secondary" type="button">Enviar punto simulado</button>
+                </section>
+            </div>
+
+            <dialog id="arrival-dialog" aria-labelledby="arrival-title">
+                <form id="arrival-form" class="card-stack">
+                    <div>
+                        <h2 id="arrival-title" tabindex="-1" autofocus>¿Cómo fue tu traslado?</h2>
+                        <p class="subtle">Elige una opción para confirmar tu llegada y ayudar a mejorar el transporte.</p>
+                    </div>
+                    <label class="field" for="wait-minutes">¿Cuántos minutos esperaste? (opcional)
+                        <input id="wait-minutes" type="number" inputmode="numeric" min="0" max="180" step="1">
+                    </label>
+                    <p id="arrival-error" class="feedback form-feedback" role="status" hidden></p>
+                    <div class="survey-answers">
+                        <button type="button" class="primary" data-arrival-feedback="todo_bien">Todo bien</button>
+                        <button type="button" class="secondary" data-arrival-feedback="espera_larga">Esperé demasiado</button>
+                        <button type="button" class="secondary" data-arrival-feedback="parada_insegura">La parada se siente insegura</button>
+                        <button type="button" class="secondary" data-arrival-feedback="no_paso">El transporte no pasó</button>
+                    </div>
+                    <div class="button-row dialog-actions">
+                        <button type="button" id="skip-arrival" class="secondary">Omitir encuesta y confirmar</button>
+                        <button type="button" id="cancel-arrival">Volver al traslado</button>
+                    </div>
+                </form>
+            </dialog>
+        </section>
+
+        <section id="rh-view" hidden>
+            <header class="page-intro between dashboard-intro">
+                <div>
+                    <h1>Panel de traslados</h1>
+                    <p>Consulta los avisos de ida y vuelta, los puntos de recorrido y los incidentes reportados.</p>
+                </div>
+                <div class="panel-state">
+                    <p id="connection-state">Conectando…</p>
+                    <a class="panel-link" href="#action-plan">Plan de acción</a>
+                    <button id="refresh-panel" class="secondary" type="button">Actualizar</button>
+                </div>
+            </header>
+            <p id="rh-feedback" class="feedback" role="status" hidden></p>
+            <p id="new-alerts" class="feedback new-alerts" aria-hidden="true" hidden></p>
+            <p id="live-alerts" class="visually-hidden" role="status" aria-atomic="true"></p>
+
+            <section class="metrics" aria-label="Indicadores de traslados">
+                <div class="metric"><strong id="stat-active">—</strong><span>Traslados activos</span></div>
+                <div class="metric"><strong id="stat-open">—</strong><span>Reportes por atender</span></div>
+                <div class="metric"><strong id="stat-completed">—</strong><span id="stat-completed-label">Finalizados en 7 días</span></div>
+                <div class="metric"><strong id="stat-duration">—</strong><span>Duración media</span></div>
+                <div class="metric"><strong id="stat-response">—</strong><span>Tiempo medio de primera respuesta</span></div>
+            </section>
+
+            <div class="dashboard-grid">
+                <section class="panel trip-list" aria-label="Lista de traslados">
+                    <h2>En curso</h2>
+                    <div id="active-list" class="trip-group"><p class="subtle">Cargando traslados…</p></div>
+                    <h2>Recientes</h2>
+                    <div id="recent-list" class="trip-group"></div>
+                </section>
+
+                <section class="panel card-stack trip-details" aria-label="Detalle del traslado">
+                    <div id="no-selection">
+                        <h2>Recorrido e incidentes</h2>
+                        <p class="subtle">Selecciona un traslado para ver su recorrido y revisar reportes.</p>
+                    </div>
+                    <div id="trip-details" class="card-stack" hidden>
+                        <div class="between">
+                            <div>
+                                <h2 id="detail-worker"></h2>
+                                <p id="detail-trip" class="subtle"></p>
+                                <p id="detail-scope" class="subtle" hidden></p>
+                            </div>
+                            <span id="detail-status" class="tag"></span>
+                        </div>
+                        <div class="route-card card-stack tight">
+                            <div class="between route-title">
+                                <h3>Recorrido compartido</h3>
+                                <span id="gps-recency" class="tag"></span>
+                            </div>
+                            <canvas id="route-plot" width="600" height="250" aria-label="Trazo de puntos compartidos" role="img" hidden></canvas>
+                            <p id="route-description" class="subtle"></p>
+                            <details id="route-points" hidden>
+                                <summary>Ver puntos compartidos</summary>
+                                <ol id="point-list" class="point-list"></ol>
+                            </details>
+                        </div>
+                        <section class="card-stack tight">
+                            <div class="between">
+                                <h3>Incidentes reportados</h3>
+                                <span id="review-status" class="tag" hidden></span>
+                            </div>
+                            <div id="incident-list" class="card-stack tight"></div>
+                            <form id="review-form" class="review-form card-stack tight" hidden>
+                                <label class="field" for="review-note">Nota de seguimiento
+                                    <textarea id="review-note" rows="2" maxlength="280"></textarea>
+                                </label>
+                                <div class="button-row">
+                                    <button name="status" value="en_revision" class="secondary" type="submit">Poner en revisión</button>
+                                    <button name="status" value="atendido" class="primary" type="submit">Marcar atendido</button>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+                </section>
+            </div>
+
+            <section class="panel card-stack trends">
+                <div>
+                    <h2>Decisiones de movilidad</h2>
+                    <p id="stats-period" class="subtle">Indicadores de los últimos 7 días.</p>
+                </div>
+                <p id="recommendation" class="inset recommendation"></p>
+                <div class="table-scroll">
+                    <table>
+                        <caption class="visually-hidden">Traslados, reportes y duración por trayecto y transporte</caption>
+                        <thead><tr><th scope="col">Trayecto y transporte</th><th scope="col">Traslados</th><th scope="col">Reportes</th><th scope="col">Duración media</th></tr></thead>
+                        <tbody id="segment-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="action-plan" class="panel card-stack trends" aria-labelledby="action-plan-title">
+                <div class="between action-heading">
+                    <div>
+                        <h2 id="action-plan-title">Plan de acción</h2>
+                        <p class="subtle">Asigna una medida y compara los resultados después de aplicarla.</p>
+                    </div>
+                    <button id="new-action" class="primary" type="button">Nueva acción</button>
+                </div>
+                <p id="action-feedback" class="feedback form-feedback" role="status" tabindex="-1" hidden></p>
+                <section class="card-stack tight" aria-labelledby="problem-title">
+                    <div>
+                        <h3 id="problem-title">Problemas por ruta, parada y turno</h3>
+                        <p id="problem-period" class="subtle">Encuestas de llegada de los últimos 14 días.</p>
+                    </div>
+                    <div id="problem-groups" class="problem-groups"><p class="subtle">Cargando encuestas…</p></div>
+                </section>
+                <section class="card-stack tight" aria-labelledby="measures-title">
+                    <h3 id="measures-title">Acciones registradas</h3>
+                    <div id="action-list" class="card-stack tight"><p class="subtle">Cargando acciones…</p></div>
+                </section>
+            </section>
+
+            <dialog id="action-dialog" aria-labelledby="action-dialog-title">
+                <form id="action-form" class="card-stack">
+                    <div>
+                        <h2 id="action-dialog-title">Nueva acción</h2>
+                        <p class="subtle">Para comparar dos paradas, escribe la anterior y la nueva. Deja ambas vacías para medir toda la ruta y deja vacío el turno para incluirlos todos.</p>
+                    </div>
+                    <label class="field" for="action-title">Título
+                        <input id="action-title" name="title" maxlength="100" required>
+                    </label>
+                    <div class="form-grid">
+                        <label class="field" for="action-direction">Trayecto
+                            <select id="action-direction" name="direction">
+                                <option value="">Ida y vuelta</option>
+                                <option value="ida">Ida al trabajo</option>
+                                <option value="vuelta">Vuelta a casa</option>
+                            </select>
+                        </label>
+                        <label class="field" for="action-route">Ruta
+                            <input id="action-route" name="route" list="demo-routes" maxlength="80" required>
+                        </label>
+                        <label class="field" for="action-stop">Parada actual (opcional)
+                            <input id="action-stop" name="stop" list="demo-stops" maxlength="80">
+                        </label>
+                        <label class="field" for="action-stop-after">Parada después del cambio (opcional)
+                            <input id="action-stop-after" name="stop_after" list="demo-stops" maxlength="80">
+                        </label>
+                        <label class="field" for="action-shift">Turno (opcional)
+                            <input id="action-shift" name="shift" list="demo-shifts" maxlength="80">
+                        </label>
+                        <label class="field" for="action-owner">Responsable
+                            <input id="action-owner" name="owner" maxlength="80" required>
+                        </label>
+                        <label class="field" for="action-due-date">Fecha compromiso
+                            <input id="action-due-date" name="due_date" type="date" required>
+                        </label>
+                    </div>
+                    <label class="field" for="action-measure">Medida que se probará
+                        <textarea id="action-measure" name="measure" rows="2" maxlength="500" required></textarea>
+                    </label>
+                    <label class="field" for="action-cost">Costo de la medida en MXN (opcional)
+                        <input id="action-cost" name="cost_mxn" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal">
+                    </label>
+                    <p id="action-form-error" class="feedback form-feedback" role="status" hidden></p>
+                    <div class="button-row dialog-actions">
+                        <button class="primary" type="submit">Guardar acción</button>
+                        <button id="cancel-action" type="button" class="secondary">Cancelar</button>
+                    </div>
+                </form>
+            </dialog>
+
+            <dialog id="evaluation-dialog" aria-labelledby="evaluation-title">
+                <form id="evaluation-form" class="card-stack">
+                    <div>
+                        <h2 id="evaluation-title">Evaluar acción</h2>
+                        <p id="evaluation-action-name" class="subtle"></p>
+                        <p class="subtle">Al guardar, se conserva la comparación disponible hasta este momento.</p>
+                    </div>
+                    <label class="field" for="evaluation-note">Resultado y decisión (opcional)
+                        <textarea id="evaluation-note" name="outcome" rows="3" maxlength="500"></textarea>
+                    </label>
+                    <label class="field" for="evaluation-cost">Costo de la medida en MXN (opcional)
+                        <input id="evaluation-cost" name="cost_mxn" type="number" min="0" max="1000000000" step="0.01" inputmode="decimal">
+                    </label>
+                    <p id="evaluation-error" class="feedback form-feedback" role="status" hidden></p>
+                    <div class="button-row dialog-actions">
+                        <button class="primary" type="submit">Guardar evaluación</button>
+                        <button id="cancel-evaluation" type="button" class="secondary">Cancelar</button>
+                    </div>
+                </form>
+            </dialog>
+        </section>
+        <datalist id="demo-routes"><option value="Ruta Norte"><option value="Ruta Centro"></datalist>
+        <datalist id="demo-stops"><option value="Parada Alameda"><option value="Parada Estación"></datalist>
+        <datalist id="demo-shifts"><option value="Matutino"><option value="Vespertino"><option value="Nocturno"></datalist>
+    </main>
+</body>
+</html>
