@@ -1,12 +1,32 @@
-# App-programacion
+# LlegaBien
 
-## LlegaBien — versión integrada
+Proyecto Integrador TC1038 de Movilidad Inteligente · Tecnológico de Monterrey, Campus León.
 
-[Descargar la versión integrada de LlegaBien](LlegaBien-version-integrada.zip)
+**Equipo:** Matías, Paolo, Rogelio y Mateo.
 
-El ZIP contiene la versión integrada de la aplicación.
+## Entrega final
 
----
+La carpeta [`FinalVersion`](FinalVersion/) reúne la presentación y el proyecto listo para ejecutar.
+
+| Material | Enlace |
+| --- | --- |
+| Presentación de la exposición | [PDF](FinalVersion/LlegaBien_presentacion.pdf) · [PowerPoint](FinalVersion/LlegaBien_presentacion.pptx) |
+| Código fuente y recursos | [Carpeta `LlegaBien`](FinalVersion/LlegaBien/) |
+| Descarga del proyecto | [ZIP de la versión final](FinalVersion/LlegaBien.zip) |
+| Instalación en Windows y demostración | [Guía de la aplicación](FinalVersion/LlegaBien/README.md) |
+
+## Qué hace LlegaBien
+
+- Identifica trabajadores y colonias con traslados de riesgo y estima el costo de la rotación asociada.
+- En la demostración local, registra viajes de ida y vuelta, reportes de incidentes y encuestas de llegada.
+- Permite a Recursos Humanos registrar cambios de ruta, parada u horario y comparar indicadores antes y después.
+
+## Material de etapas anteriores
+
+[Versión integrada anterior](LlegaBien-version-integrada.zip) · [StarterKit y evidencias](StarterKit/)
+
+<details>
+<summary>Propuesta original del equipo</summary>
 
 Propuesta de mejora de la app
 
@@ -285,3 +305,5 @@ Visualización y decisión
 El dashboard mostrará alertas, una calculadora de costos y, como mejora prevista, una gráfica de riesgo por colonia.
 Con los resultados, el dueño podrá evaluar una ruta de transporte, un cambio de horario o un esquema de auto compartido.
 Archivo: src/app/win_dashboard.py
+
+</details>
